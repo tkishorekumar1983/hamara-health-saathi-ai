@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+Health measurement workflows and browser speech adapters belong in focused `src/lib` modules, with persistence behind a repository interface so a future backend can replace session-only storage cleanly.
