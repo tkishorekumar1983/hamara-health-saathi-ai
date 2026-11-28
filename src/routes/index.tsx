@@ -68,6 +68,7 @@ type Copy = {
   assistantDescription: string;
   microphoneConsent: string;
   microphoneNote: string;
+  languageSupportNote: string;
   listening: string;
   requesting: string;
   speaking: string;
@@ -91,6 +92,9 @@ type Copy = {
   genericVoiceError: string;
   dashboardTitle: string;
   dashboardDescription: string;
+  patientName: string;
+  namePlaceholder: string;
+  preferredLanguage: string;
   countLabel: string;
   latestLabel: string;
   emptyTitle: string;
@@ -122,6 +126,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     assistantDescription: "Start with a blood sugar reading. I’ll check the details before saving.",
     microphoneConsent: "I agree to use my browser microphone for this session.",
     microphoneNote: "Microphone access is requested only when you start speaking.",
+    languageSupportNote: "Voice recognition varies by browser and language. Telugu recognition hasn’t been verified.",
     listening: "Listening now",
     requesting: "Waiting for microphone access…",
     speaking: "Speaking",
@@ -147,6 +152,9 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     genericVoiceError: "Voice recognition stopped unexpectedly. Please try again or type your answer.",
     dashboardTitle: "Your health record",
     dashboardDescription: "Readings confirmed in this session",
+    patientName: "Patient name",
+    namePlaceholder: "Enter patient name",
+    preferredLanguage: "Preferred language",
     countLabel: "Readings saved",
     latestLabel: "Latest reading",
     emptyTitle: "No readings yet",
@@ -158,7 +166,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     safetyDescription: "HealthSaathi organizes readings only. It doesn’t diagnose or recommend medicines.",
     privacyTitle: "Your privacy",
     privacyDescription:
-      "Speech recognition is provided by your browser. Readings stay in this open page session and clear when you leave or refresh.",
+      "Speech recognition is provided by your browser. Your name and readings stay in this open page session and clear when you leave or refresh.",
     sessionOnly: "Session only",
     voiceUnavailable: "Voice unavailable",
   },
@@ -171,6 +179,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     assistantDescription: "ब्लड शुगर रीडिंग बताएं। सेव करने से पहले मैं जानकारी की पुष्टि करूंगा।",
     microphoneConsent: "मैं इस सत्र के लिए अपने ब्राउज़र का माइक्रोफ़ोन इस्तेमाल करने की सहमति देता/देती हूँ।",
     microphoneNote: "बोलना शुरू करने पर ही माइक्रोफ़ोन की अनुमति मांगी जाएगी।",
+    languageSupportNote: "आवाज़ पहचान ब्राउज़र और भाषा पर निर्भर करती है। तेलुगु पहचान की अभी पुष्टि नहीं हुई है।",
     listening: "सुन रहा है",
     requesting: "माइक्रोफ़ोन की अनुमति का इंतज़ार…",
     speaking: "बोल रहा है",
@@ -195,6 +204,9 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     genericVoiceError: "आवाज़ पहचान रुक गई। फिर कोशिश करें या जवाब लिखें।",
     dashboardTitle: "आपका स्वास्थ्य रिकॉर्ड",
     dashboardDescription: "इस सत्र में पुष्टि की गई रीडिंग",
+    patientName: "रोगी का नाम",
+    namePlaceholder: "रोगी का नाम लिखें",
+    preferredLanguage: "पसंदीदा भाषा",
     countLabel: "सेव की गई रीडिंग",
     latestLabel: "नवीनतम रीडिंग",
     emptyTitle: "अभी कोई रीडिंग नहीं",
@@ -206,7 +218,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     safetyDescription: "HealthSaathi केवल रीडिंग व्यवस्थित करता है। यह बीमारी का पता या दवा की सलाह नहीं देता।",
     privacyTitle: "आपकी गोपनीयता",
     privacyDescription:
-      "आवाज़ पहचान आपके ब्राउज़र की सेवा से होती है। रीडिंग केवल इस खुले पेज में रहती हैं और बंद या रिफ़्रेश करने पर हट जाती हैं।",
+      "आवाज़ पहचान आपके ब्राउज़र की सेवा से होती है। नाम और रीडिंग केवल इस खुले पेज में रहते हैं और बंद या रिफ़्रेश करने पर हट जाते हैं।",
     sessionOnly: "केवल इस सत्र में",
     voiceUnavailable: "आवाज़ उपलब्ध नहीं",
   },
@@ -219,6 +231,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     assistantDescription: "రక్తంలో చక్కెర రీడింగ్ చెప్పండి. సేవ్ చేసే ముందు వివరాలను నిర్ధారిస్తాను.",
     microphoneConsent: "ఈ సెషన్ కోసం నా బ్రౌజర్ మైక్రోఫోన్‌ను ఉపయోగించడానికి నేను అంగీకరిస్తున్నాను.",
     microphoneNote: "మీరు మాట్లాడటం ప్రారంభించినప్పుడే మైక్రోఫోన్ అనుమతి అడుగుతుంది.",
+    languageSupportNote: "మాటల గుర్తింపు బ్రౌజర్, భాషపై ఆధారపడి ఉంటుంది. తెలుగు గుర్తింపు ఇంకా ధృవీకరించబడలేదు.",
     listening: "వింటున్నాను",
     requesting: "మైక్రోఫోన్ అనుమతి కోసం వేచి ఉంది…",
     speaking: "మాట్లాడుతోంది",
@@ -243,6 +256,9 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     genericVoiceError: "మాటల గుర్తింపు ఆగిపోయింది. మళ్లీ ప్రయత్నించండి లేదా సమాధానం టైప్ చేయండి.",
     dashboardTitle: "మీ ఆరోగ్య రికార్డు",
     dashboardDescription: "ఈ సెషన్‌లో నిర్ధారించిన రీడింగ్‌లు",
+    patientName: "రోగి పేరు",
+    namePlaceholder: "రోగి పేరు నమోదు చేయండి",
+    preferredLanguage: "ఇష్టమైన భాష",
     countLabel: "సేవ్ చేసిన రీడింగ్‌లు",
     latestLabel: "తాజా రీడింగ్",
     emptyTitle: "ఇంకా రీడింగ్‌లు లేవు",
@@ -254,7 +270,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     safetyDescription: "HealthSaathi రీడింగ్‌లను మాత్రమే నిర్వహిస్తుంది. రోగ నిర్ధారణ లేదా మందుల సలహా ఇవ్వదు.",
     privacyTitle: "మీ గోప్యత",
     privacyDescription:
-      "మాటల గుర్తింపును మీ బ్రౌజర్ సేవ అందిస్తుంది. రీడింగ్‌లు ఈ తెరిచిన పేజీ సెషన్‌లో మాత్రమే ఉండి, పేజీ మూసినప్పుడు లేదా రిఫ్రెష్ చేసినప్పుడు తొలగిపోతాయి.",
+      "మాటల గుర్తింపును మీ బ్రౌజర్ సేవ అందిస్తుంది. పేరు, రీడింగ్‌లు ఈ తెరిచిన పేజీ సెషన్‌లో మాత్రమే ఉండి, పేజీ మూసినప్పుడు లేదా రిఫ్రెష్ చేసినప్పుడు తొలగిపోతాయి.",
     sessionOnly: "ఈ సెషన్ మాత్రమే",
     voiceUnavailable: "మాటల సౌకర్యం లేదు",
   },
@@ -271,6 +287,7 @@ export function Index() {
   const [messages, setMessages] = useState<Message[]>([initialGreeting]);
   const [workflow, setWorkflow] = useState<MeasurementWorkflow>({ status: "idle" });
   const [input, setInput] = useState("");
+  const [patientName, setPatientName] = useState("");
   const [consented, setConsented] = useState(false);
   const [recognitionState, setRecognitionState] = useState<"idle" | "requesting" | "listening">("idle");
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -459,7 +476,13 @@ export function Index() {
                 aria-label={copy.selectLanguage}
                 className="h-11 min-w-36 appearance-none rounded-md border border-input bg-background py-2 pl-3 pr-9 text-sm font-medium text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 value={language}
-                onChange={(event) => setLanguage(event.target.value as HealthLanguage)}
+                onChange={(event) => {
+                  const nextLanguage = event.target.value as HealthLanguage;
+                  setLanguage(nextLanguage);
+                  if (messages.length === 1) {
+                    setMessages([{ ...initialGreeting, text: copyByLanguage[nextLanguage].greeting }]);
+                  }
+                }}
               >
                 {languageOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -490,7 +513,7 @@ export function Index() {
         </section>
 
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(17rem,0.8fr)] lg:gap-12">
-          <section id="assistant" aria-labelledby="assistant-title" className="overflow-hidden rounded-lg border border-border bg-card shadow-[var(--shadow-panel)]">
+            <section id="assistant" aria-labelledby="assistant-title" className="overflow-hidden rounded-lg border border-border bg-card shadow-panel">
             <div className="border-b border-border px-5 py-5 sm:px-7">
               <div className="flex items-start gap-3">
                 <span className="grid size-10 shrink-0 place-items-center rounded-md bg-secondary text-teal">
@@ -520,7 +543,7 @@ export function Index() {
                 <Button
                   type="button"
                   variant={isListening ? "destructive" : "default"}
-                  size="icon"
+                  size="voice"
                   className={`voice-control ${isListening ? "voice-listening" : ""}`}
                   disabled={!canListen || !consented || isRequesting}
                   onClick={isListening ? stopListening : startListening}
@@ -544,6 +567,7 @@ export function Index() {
                   </label>
                 </div>
                 <p id="microphone-note" className="mt-2 max-w-xs text-xs leading-5 text-muted-foreground">{copy.microphoneNote}</p>
+                <p className="mt-2 max-w-xs text-xs leading-5 text-muted-foreground">{copy.languageSupportNote}</p>
                 {!speechAvailability.synthesis && voiceNotice === copy.noVoice ? (
                   <p className="mt-3 flex max-w-xs items-start gap-2 text-xs leading-5 text-muted-foreground">
                     <Volume2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -606,6 +630,24 @@ export function Index() {
                 <span className="grid size-10 shrink-0 place-items-center rounded-md bg-secondary text-teal">
                   <Droplets aria-hidden="true" className="size-5" />
                 </span>
+              </div>
+
+              <div className="mt-5 space-y-3">
+                <div>
+                  <label htmlFor="patient-name" className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                    {copy.patientName}
+                  </label>
+                  <input
+                    id="patient-name"
+                    value={patientName}
+                    onChange={(event) => setPatientName(event.target.value)}
+                    placeholder={copy.namePlaceholder}
+                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {copy.preferredLanguage}: {languageOptions.find((option) => option.value === language)?.native}
+                </p>
               </div>
 
               <div className="mt-6 grid grid-cols-2 gap-5 border-y border-border py-5">

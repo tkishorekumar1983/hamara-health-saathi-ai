@@ -38,7 +38,7 @@ const languageCopy: Record<
     contextQuestion: "Was this reading fasting or after a meal?",
     unitQuestion: "What unit is the reading in: mg/dL or mmol/L?",
     confirm: (draft: MeasurementDraft) =>
-      `I heard ${draft.value} ${draft.unit}, ${draft.context}. Is that correct? Say “yes” to save or “no” to cancel.`,
+      `I heard ${draft.value} ${draft.unit}, ${draft.context === "fasting" ? "fasting" : "after a meal"}. Is that correct? Say “yes” to save or “no” to cancel.`,
     saved: "Your blood sugar reading has been saved for this session.",
     cancelled: "That reading was not saved. You can start again whenever you’re ready.",
     askContext: "Please say whether it was fasting or after a meal.",
@@ -48,7 +48,7 @@ const languageCopy: Record<
     contextQuestion: "यह रीडिंग खाली पेट थी या खाने के बाद?",
     unitQuestion: "रीडिंग की इकाई क्या है: mg/dL या mmol/L?",
     confirm: (draft: MeasurementDraft) =>
-      `मैंने ${draft.value} ${draft.unit}, ${draft.context} सुना। क्या यह सही है? सेव करने के लिए “हाँ” और रद्द करने के लिए “नहीं” कहें।`,
+      `मैंने ${draft.value} ${draft.unit}, ${draft.context === "fasting" ? "खाली पेट" : "खाने के बाद"} सुना। क्या यह सही है? सेव करने के लिए “हाँ” और रद्द करने के लिए “नहीं” कहें।`,
     saved: "आपकी रक्त शर्करा रीडिंग इस सत्र के लिए सेव हो गई है।",
     cancelled: "रीडिंग सेव नहीं हुई। तैयार होने पर फिर से शुरू करें।",
     askContext: "कृपया बताएं कि रीडिंग खाली पेट थी या खाने के बाद।",
@@ -58,7 +58,7 @@ const languageCopy: Record<
     contextQuestion: "ఈ రీడింగ్ ఖాళీ కడుపుతో తీసుకున్నదా లేదా భోజనం తర్వాత తీసుకున్నదా?",
     unitQuestion: "రీడింగ్ యూనిట్ ఏమిటి: mg/dL లేదా mmol/L?",
     confirm: (draft: MeasurementDraft) =>
-      `${draft.value} ${draft.unit}, ${draft.context} అని విన్నాను. ఇది సరైనదేనా? సేవ్ చేయడానికి “అవును”, రద్దు చేయడానికి “కాదు” అని చెప్పండి.`,
+      `${draft.value} ${draft.unit}, ${draft.context === "fasting" ? "ఖాళీ కడుపుతో" : "భోజనం తర్వాత"} అని విన్నాను. ఇది సరైనదేనా? సేవ్ చేయడానికి “అవును”, రద్దు చేయడానికి “కాదు” అని చెప్పండి.`,
     saved: "మీ రక్తంలో చక్కెర రీడింగ్ ఈ సెషన్‌లో సేవ్ చేయబడింది.",
     cancelled: "ఈ రీడింగ్ సేవ్ కాలేదు. సిద్ధంగా ఉన్నప్పుడు మళ్లీ ప్రారంభించండి.",
     askContext: "రీడింగ్ ఖాళీ కడుపుతో తీసుకున్నారా లేదా భోజనం తర్వాత తీసుకున్నారా చెప్పండి.",

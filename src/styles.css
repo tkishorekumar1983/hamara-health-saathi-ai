@@ -64,6 +64,7 @@
   --color-chart-5: var(--chart-5);
   --color-teal: var(--teal);
   --color-surface-soft: var(--surface-soft);
+  --shadow-panel: var(--shadow-panel-value);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -112,7 +113,7 @@
   --teal: oklch(0.56 0.12 187);
   --surface-soft: oklch(0.965 0.018 193);
   --voice-halo: oklch(0.54 0.16 247 / 18%);
-  --shadow-panel: 0 18px 48px -32px oklch(0.3 0.08 220 / 24%);
+  --shadow-panel-value: 0 18px 48px -32px oklch(0.3 0.08 220 / 24%);
   --shadow-voice: 0 0 0 12px var(--voice-halo);
 }
 
@@ -153,10 +154,6 @@
 }
 
 @utility voice-control {
-  width: 6.25rem;
-  height: 6.25rem;
-  padding: 0;
-  border-radius: 9999px;
   box-shadow: var(--shadow-voice);
   transition: transform 180ms ease, box-shadow 180ms ease;
 
