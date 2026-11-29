@@ -8,7 +8,7 @@ HealthSaathi is a multilingual, voice-first health reading tracker for Telugu, H
 - Text entry as a fallback when speech features are unavailable.
 - Blood glucose readings saved to the signed-in user's private account.
 - Email/password, Google, and Sign in with Lovable account access. Email sign-up requires email confirmation.
-- Patient name and preferred language are kept in page memory only; they are not saved to the account.
+- Patient name, preferred language, and unfinished conversation text are kept in page memory only; they are not saved to the account.
 - No diagnosis, prescription, or medication advice.
 
 ## Voice support
