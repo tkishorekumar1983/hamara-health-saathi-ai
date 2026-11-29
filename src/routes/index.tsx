@@ -10,15 +10,17 @@ import {
   HeartPulse,
   Languages,
   Mic,
-  MicOff,
   Send,
   ShieldCheck,
   Square,
   Volume2,
 } from "lucide-react";
+import type { User } from "@supabase/supabase-js";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { HealthSaathiAuthPanel } from "@/components/HealthSaathiAuthPanel";
+import { supabase } from "@/integrations/supabase/client";
 import {
   createBrowserRecognition,
   getBrowserSpeechAvailability,
@@ -33,7 +35,8 @@ import {
   type MeasurementWorkflow,
 } from "@/lib/health/workflow";
 import {
-  createSessionHealthRecordRepository,
+  listHealthRecords,
+  saveHealthRecord,
   type HealthRecord,
 } from "@/lib/health/repository";
 
@@ -106,8 +109,31 @@ type Copy = {
   safetyDescription: string;
   privacyTitle: string;
   privacyDescription: string;
-  sessionOnly: string;
+  privateAccount: string;
   voiceUnavailable: string;
+  accountTitle: string;
+  accountDescription: string;
+  loadingAccount: string;
+  signedInAs: string;
+  signOut: string;
+  email: string;
+  password: string;
+  signIn: string;
+  signUp: string;
+  createAccount: string;
+  haveAccount: string;
+  forgotPassword: string;
+  sendResetLink: string;
+  backToSignIn: string;
+  google: string;
+  lovable: string;
+  checkEmail: string;
+  resetSent: string;
+  authError: string;
+  signInToSave: string;
+  saveError: string;
+  recordsLoadError: string;
+  loadingRecords: string;
 };
 
 const languageOptions: { value: HealthLanguage; label: string; native: string }[] = [
@@ -151,7 +177,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     languageError: "Speech recognition for this language isn’t supported by your browser. You can type instead.",
     genericVoiceError: "Voice recognition stopped unexpectedly. Please try again or type your answer.",
     dashboardTitle: "Your health record",
-    dashboardDescription: "Readings confirmed in this session",
+    dashboardDescription: "Your recent saved readings",
     patientName: "Patient name",
     namePlaceholder: "Enter patient name",
     preferredLanguage: "Preferred language",
@@ -166,9 +192,32 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     safetyDescription: "HealthSaathi organizes readings only. It doesn’t diagnose or recommend medicines.",
     privacyTitle: "Your privacy",
     privacyDescription:
-      "Speech recognition is provided by your browser. Your name and readings stay in this open page session and clear when you leave or refresh.",
-    sessionOnly: "Session only",
+      "Speech recognition is provided by your browser. Confirmed readings save to your account; patient name and language stay only in this page session.",
+    privateAccount: "Private account",
     voiceUnavailable: "Voice unavailable",
+    accountTitle: "Keep readings in your account",
+    accountDescription: "Sign in to save confirmed readings privately and see them after refresh.",
+    loadingAccount: "Checking your account…",
+    signedInAs: "Signed in as",
+    signOut: "Sign out",
+    email: "Email",
+    password: "Password",
+    signIn: "Sign in",
+    signUp: "Create an account",
+    createAccount: "Create account",
+    haveAccount: "Already have an account? Sign in",
+    forgotPassword: "Forgot password?",
+    sendResetLink: "Send reset link",
+    backToSignIn: "Back to sign in",
+    google: "Continue with Google",
+    lovable: "Continue with Lovable",
+    checkEmail: "Check your email to confirm your account, then return to sign in.",
+    resetSent: "If this email has an account, a password reset link is on its way.",
+    authError: "We couldn't complete that account action. Check your details and try again.",
+    signInToSave: "Sign in before saving. This reading wasn't saved. After signing in, please confirm it again.",
+    saveError: "I couldn't save that reading. It wasn't saved. Say yes again to retry, or no to cancel.",
+    recordsLoadError: "Your saved readings couldn't be loaded. Please try again.",
+    loadingRecords: "Loading your saved readings…",
   },
   "hi-IN": {
     tagline: "आपका स्वास्थ्य, आपकी भाषा, आपका साथी।",
@@ -203,7 +252,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     languageError: "आपका ब्राउज़र इस भाषा की आवाज़ पहचान नहीं कर सकता। आप लिखकर जवाब दे सकते हैं।",
     genericVoiceError: "आवाज़ पहचान रुक गई। फिर कोशिश करें या जवाब लिखें।",
     dashboardTitle: "आपका स्वास्थ्य रिकॉर्ड",
-    dashboardDescription: "इस सत्र में पुष्टि की गई रीडिंग",
+    dashboardDescription: "आपकी हाल की सेव की गई रीडिंग",
     patientName: "रोगी का नाम",
     namePlaceholder: "रोगी का नाम लिखें",
     preferredLanguage: "पसंदीदा भाषा",
@@ -218,9 +267,32 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     safetyDescription: "HealthSaathi केवल रीडिंग व्यवस्थित करता है। यह बीमारी का पता या दवा की सलाह नहीं देता।",
     privacyTitle: "आपकी गोपनीयता",
     privacyDescription:
-      "आवाज़ पहचान आपके ब्राउज़र की सेवा से होती है। नाम और रीडिंग केवल इस खुले पेज में रहते हैं और बंद या रिफ़्रेश करने पर हट जाते हैं।",
-    sessionOnly: "केवल इस सत्र में",
+      "आवाज़ पहचान आपके ब्राउज़र की सेवा से होती है। पुष्टि की गई रीडिंग आपके खाते में सेव होती हैं; रोगी का नाम और भाषा केवल इस पेज सत्र में रहते हैं।",
+    privateAccount: "निजी खाता",
     voiceUnavailable: "आवाज़ उपलब्ध नहीं",
+    accountTitle: "रीडिंग अपने खाते में रखें",
+    accountDescription: "पुष्टि की गई रीडिंग निजी तौर पर सेव करने और बाद में देखने के लिए साइन इन करें।",
+    loadingAccount: "आपका खाता जांच रहे हैं…",
+    signedInAs: "साइन इन किया है:",
+    signOut: "साइन आउट",
+    email: "ईमेल",
+    password: "पासवर्ड",
+    signIn: "साइन इन",
+    signUp: "खाता बनाएं",
+    createAccount: "खाता बनाएं",
+    haveAccount: "पहले से खाता है? साइन इन करें",
+    forgotPassword: "पासवर्ड भूल गए?",
+    sendResetLink: "रीसेट लिंक भेजें",
+    backToSignIn: "साइन इन पर वापस जाएं",
+    google: "Google से जारी रखें",
+    lovable: "Lovable से जारी रखें",
+    checkEmail: "खाते की पुष्टि के लिए ईमेल देखें, फिर साइन इन करें।",
+    resetSent: "यदि इस ईमेल का खाता है, तो पासवर्ड रीसेट लिंक भेज दी गई है।",
+    authError: "खाते का यह काम पूरा नहीं हुआ। जानकारी जांचें और फिर कोशिश करें।",
+    signInToSave: "सेव करने से पहले साइन इन करें। यह रीडिंग सेव नहीं हुई; साइन इन के बाद इसकी फिर पुष्टि करें।",
+    saveError: "रीडिंग सेव नहीं हुई। फिर कोशिश के लिए हाँ या रद्द करने के लिए नहीं कहें।",
+    recordsLoadError: "सेव की गई रीडिंग लोड नहीं हुईं। फिर कोशिश करें।",
+    loadingRecords: "आपकी सेव की गई रीडिंग लोड हो रही हैं…",
   },
   "te-IN": {
     tagline: "మీ ఆరోగ్యం, మీ భాష, మీ సాథి.",
@@ -255,7 +327,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     languageError: "ఈ భాషలో మాటల గుర్తింపును మీ బ్రౌజర్ మద్దతు ఇవ్వదు. టైప్ చేసి కొనసాగించండి.",
     genericVoiceError: "మాటల గుర్తింపు ఆగిపోయింది. మళ్లీ ప్రయత్నించండి లేదా సమాధానం టైప్ చేయండి.",
     dashboardTitle: "మీ ఆరోగ్య రికార్డు",
-    dashboardDescription: "ఈ సెషన్‌లో నిర్ధారించిన రీడింగ్‌లు",
+    dashboardDescription: "మీ ఇటీవలి సేవ్ చేసిన రీడింగ్‌లు",
     patientName: "రోగి పేరు",
     namePlaceholder: "రోగి పేరు నమోదు చేయండి",
     preferredLanguage: "ఇష్టమైన భాష",
@@ -270,9 +342,32 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     safetyDescription: "HealthSaathi రీడింగ్‌లను మాత్రమే నిర్వహిస్తుంది. రోగ నిర్ధారణ లేదా మందుల సలహా ఇవ్వదు.",
     privacyTitle: "మీ గోప్యత",
     privacyDescription:
-      "మాటల గుర్తింపును మీ బ్రౌజర్ సేవ అందిస్తుంది. పేరు, రీడింగ్‌లు ఈ తెరిచిన పేజీ సెషన్‌లో మాత్రమే ఉండి, పేజీ మూసినప్పుడు లేదా రిఫ్రెష్ చేసినప్పుడు తొలగిపోతాయి.",
-    sessionOnly: "ఈ సెషన్ మాత్రమే",
+      "మాటల గుర్తింపును మీ బ్రౌజర్ సేవ అందిస్తుంది. నిర్ధారించిన రీడింగ్‌లు మీ ఖాతాలో సేవ్ అవుతాయి; రోగి పేరు, భాష ఈ పేజీ సెషన్‌లో మాత్రమే ఉంటాయి.",
+    privateAccount: "ప్రైవేట్ ఖాతా",
     voiceUnavailable: "మాటల సౌకర్యం లేదు",
+    accountTitle: "రీడింగ్‌లను మీ ఖాతాలో ఉంచండి",
+    accountDescription: "నిర్ధారించిన రీడింగ్‌లను ప్రైవేట్‌గా సేవ్ చేసి తర్వాత చూడటానికి సైన్ ఇన్ చేయండి.",
+    loadingAccount: "మీ ఖాతాను తనిఖీ చేస్తున్నాము…",
+    signedInAs: "సైన్ ఇన్ చేసినవారు:",
+    signOut: "సైన్ అవుట్",
+    email: "ఈమెయిల్",
+    password: "పాస్‌వర్డ్",
+    signIn: "సైన్ ఇన్",
+    signUp: "ఖాతా సృష్టించండి",
+    createAccount: "ఖాతా సృష్టించండి",
+    haveAccount: "ఇప్పటికే ఖాతా ఉందా? సైన్ ఇన్ చేయండి",
+    forgotPassword: "పాస్‌వర్డ్ మర్చిపోయారా?",
+    sendResetLink: "రీసెట్ లింక్ పంపండి",
+    backToSignIn: "సైన్ ఇన్‌కు తిరిగి వెళ్లండి",
+    google: "Googleతో కొనసాగండి",
+    lovable: "Lovableతో కొనసాగండి",
+    checkEmail: "ఖాతాను నిర్ధారించడానికి మీ ఈమెయిల్ చూడండి, తర్వాత సైన్ ఇన్ చేయండి.",
+    resetSent: "ఈ ఈమెయిల్‌కు ఖాతా ఉంటే, పాస్‌వర్డ్ రీసెట్ లింక్ పంపబడుతుంది.",
+    authError: "ఖాతా చర్య పూర్తి కాలేదు. వివరాలు తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
+    signInToSave: "సేవ్ చేయడానికి ముందు సైన్ ఇన్ చేయండి. ఈ రీడింగ్ సేవ్ కాలేదు; సైన్ ఇన్ అయిన తర్వాత మళ్లీ నిర్ధారించండి.",
+    saveError: "రీడింగ్ సేవ్ కాలేదు. మళ్లీ ప్రయత్నించడానికి అవును లేదా రద్దు చేయడానికి కాదు అని చెప్పండి.",
+    recordsLoadError: "సేవ్ చేసిన రీడింగ్‌లు లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి.",
+    loadingRecords: "మీ సేవ్ చేసిన రీడింగ్‌లు లోడ్ అవుతున్నాయి…",
   },
 };
 
@@ -288,6 +383,11 @@ export function Index() {
   const [workflow, setWorkflow] = useState<MeasurementWorkflow>({ status: "idle" });
   const [input, setInput] = useState("");
   const [patientName, setPatientName] = useState("");
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [recordCount, setRecordCount] = useState(0);
+  const [recordLoading, setRecordLoading] = useState(false);
+  const [recordLoadFailed, setRecordLoadFailed] = useState(false);
   const [consented, setConsented] = useState(false);
   const [recognitionState, setRecognitionState] = useState<"idle" | "requesting" | "listening">("idle");
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -298,8 +398,7 @@ export function Index() {
     recognition: false,
     synthesis: false,
   });
-  const [repository] = useState(() => createSessionHealthRecordRepository());
-  const [records, setRecords] = useState<HealthRecord[]>(() => repository.list());
+  const [records, setRecords] = useState<HealthRecord[]>([]);
   const nextMessageId = useRef(2);
   const recognitionRef = useRef<ReturnType<typeof createBrowserRecognition>>(null);
   const conversationEndRef = useRef<HTMLDivElement>(null);
@@ -308,6 +407,61 @@ export function Index() {
   const isRequesting = recognitionState === "requesting";
   const canListen = speechAvailability.recognition && unsupportedLanguage !== language;
   const latestRecord = records[0];
+
+  useEffect(() => {
+    let active = true;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      setAuthUser(session?.user ?? null);
+      setAuthLoading(false);
+    });
+
+    void supabase.auth.getUser().then(({ data, error }) => {
+      if (!active) return;
+      setAuthUser(error ? null : data.user);
+      setAuthLoading(false);
+    }).catch(() => {
+      if (!active) return;
+      setAuthUser(null);
+      setAuthLoading(false);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (authLoading) return;
+    let active = true;
+
+    if (!authUser) {
+      setRecords([]);
+      setRecordCount(0);
+      setRecordLoading(false);
+      setRecordLoadFailed(false);
+      return () => {
+        active = false;
+      };
+    }
+
+    setRecordLoading(true);
+    setRecordLoadFailed(false);
+    void listHealthRecords().then((result) => {
+      if (!active) return;
+      setRecords(result.records);
+      setRecordCount(result.totalCount);
+    }).catch(() => {
+      if (active) setRecordLoadFailed(true);
+    }).finally(() => {
+      if (active) setRecordLoading(false);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [authLoading, authUser]);
 
   useEffect(() => {
     const updateAvailability = () => setSpeechAvailability(getBrowserSpeechAvailability(language));
@@ -354,7 +508,7 @@ export function Index() {
   );
 
   const handleUserInput = useCallback(
-    (rawText: string) => {
+    async (rawText: string) => {
       const text = rawText.trim();
       if (!text) return;
       setVoiceNotice("");
@@ -374,14 +528,29 @@ export function Index() {
       }
 
       const result = continueMeasurement(workflow, text, language);
-      setWorkflow(result.workflow);
       if (result.confirmed) {
-        repository.save({ ...result.confirmed, recordedAt: new Date().toISOString() });
-        setRecords(repository.list());
+        if (!authUser) {
+          setWorkflow(workflow);
+          respond(copy.signInToSave);
+          return;
+        }
+        try {
+          const saved = await saveHealthRecord(result.confirmed);
+          setWorkflow(result.workflow);
+          setRecords((current) => [saved, ...current].slice(0, 100));
+          setRecordCount((current) => current + 1);
+          setRecordLoadFailed(false);
+          respond(result.reply);
+        } catch {
+          setWorkflow(workflow);
+          respond(copy.saveError);
+        }
+        return;
       }
+      setWorkflow(result.workflow);
       respond(result.reply);
     },
-    [appendMessage, copy.noIntent, language, repository, respond, workflow],
+    [appendMessage, authUser, copy, language, respond, workflow],
   );
 
   const startListening = useCallback(() => {
@@ -417,7 +586,7 @@ export function Index() {
           setVoiceNotice(copy.genericVoiceError);
         }
       },
-      onTranscript: handleUserInput,
+      onTranscript: (transcript) => { void handleUserInput(transcript); },
       onInterim: setPartialTranscript,
     });
 
@@ -442,7 +611,7 @@ export function Index() {
 
   const submitText = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    handleUserInput(input);
+    void handleUserInput(input);
     setInput("");
   };
 
@@ -508,7 +677,7 @@ export function Index() {
           </div>
           <div className="flex items-center gap-2 self-start rounded-md border border-border bg-card px-3 py-2 text-sm text-muted-foreground md:self-end">
             <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-teal" />
-            <span>{copy.sessionOnly}</span>
+            <span>{copy.privateAccount}</span>
           </div>
         </section>
 
@@ -650,10 +819,14 @@ export function Index() {
                 </p>
               </div>
 
+              <section aria-label={copy.accountTitle} className="my-5 border-y border-border py-5">
+                <HealthSaathiAuthPanel user={authUser} loading={authLoading} copy={copy} />
+              </section>
+
               <div className="mt-6 grid grid-cols-2 gap-5 border-y border-border py-5">
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">{copy.countLabel}</p>
-                  <p className="mt-1 text-2xl font-bold tabular-nums">{records.length}</p>
+                  <p className="mt-1 text-2xl font-bold tabular-nums">{recordCount}</p>
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-muted-foreground">{copy.latestLabel}</p>
@@ -661,7 +834,11 @@ export function Index() {
                 </div>
               </div>
 
-              {records.length === 0 ? (
+              {recordLoadFailed ? (
+                <p role="alert" className="py-6 text-sm leading-6 text-destructive">{copy.recordsLoadError}</p>
+              ) : recordLoading ? (
+                <p role="status" className="py-6 text-sm text-muted-foreground">{copy.loadingRecords}</p>
+              ) : records.length === 0 ? (
                 <div className="py-7 text-center">
                   <span className="mx-auto grid size-12 place-items-center rounded-full bg-secondary text-teal">
                     <Activity aria-hidden="true" className="size-6" />
