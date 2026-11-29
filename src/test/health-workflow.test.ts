@@ -45,4 +45,24 @@ describe("blood glucose confirmation workflow", () => {
     expect(declined.cancelled).toBe(true);
     expect(declined.confirmed).toBeUndefined();
   });
+
+  it("recognizes Hindi and Telugu glucose readings without assuming missing details", () => {
+    const hindiDraft = parseBloodGlucoseRequest("ब्लड शुगर १८० है", "hi-IN");
+    expect(hindiDraft?.value).toBe(180);
+    if (!hindiDraft) throw new Error("Expected the Hindi glucose reading to be recognized");
+
+    const hindiContext = beginMeasurement(hindiDraft, "hi-IN");
+    expect(hindiContext.workflow.status).toBe("needs-context");
+    expect(hindiContext.reply).toContain("खाली पेट");
+
+    const teluguDraft = parseBloodGlucoseRequest("రక్తంలో చక్కెర ౧౮౦", "te-IN");
+    expect(teluguDraft?.value).toBe(180);
+    expect(teluguDraft?.context).toBeUndefined();
+    expect(teluguDraft?.unit).toBeUndefined();
+  });
+
+  it("does not accept an unrelated reading or invent a number", () => {
+    expect(parseBloodGlucoseRequest("My temperature is 98", "en-IN")).toBeNull();
+    expect(parseBloodGlucoseRequest("My blood sugar is high", "en-IN")).toBeNull();
+  });
 });
