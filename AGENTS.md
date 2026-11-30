@@ -30,3 +30,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 Health measurement workflows and browser speech adapters belong in focused `src/lib` modules, with database access behind a repository interface so storage policy stays isolated from the UI.
+
+Clinician summaries use authenticated server functions, owner-scoped repository reads, and de-identified grouped statistics through AI Gateway; keep unlike units/meal contexts separate and validate non-diagnostic output before display to protect privacy and clinical safety.

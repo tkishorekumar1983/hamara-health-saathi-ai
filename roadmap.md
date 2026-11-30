@@ -1,5 +1,7 @@
 # HealthSaathi follow-up
 
+- [ ] Add authenticated AI Gateway clinician-visit summaries for selected measurement dates, with safety checks and end-to-end verification.
+
 - [x] Strengthen workflow tests for confirmation, missing details, and Hindi/Telugu number parsing.
 - [x] Connect Lovable Cloud and enable account sign-in methods.
 - [x] Save confirmed readings per signed-in account; keep name, language, and unfinished conversation text session-only.

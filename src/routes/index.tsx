@@ -20,6 +20,7 @@ import type { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { HealthSaathiAuthPanel } from "@/components/HealthSaathiAuthPanel";
+import { VisitSummaryPanel } from "@/components/VisitSummaryPanel";
 import { supabase } from "@/integrations/supabase/client";
 import {
   createBrowserRecognition,
@@ -867,6 +868,8 @@ export function Index() {
                 </ul>
               )}
             </section>
+
+            <VisitSummaryPanel key={authUser?.id ?? "signed-out"} signedIn={Boolean(authUser)} />
 
             <section aria-labelledby="safety-title" className="border-t border-border pt-6">
               <h3 id="safety-title" className="flex items-center gap-2 text-sm font-semibold">
