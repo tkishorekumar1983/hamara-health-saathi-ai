@@ -32,3 +32,5 @@ use the editor.
 Health measurement workflows and browser speech adapters belong in focused `src/lib` modules, with database access behind a repository interface so storage policy stays isolated from the UI.
 
 Clinician summaries use authenticated server functions, owner-scoped repository reads, and de-identified grouped statistics through AI Gateway; keep unlike units/meal contexts separate and validate non-diagnostic output before display to protect privacy and clinical safety.
+
+Validate patient signup fields with the focused signup schema before managed Auth calls; keep profile metadata separate from credentials and never send password confirmation as metadata, to avoid leaking credentials.

@@ -3,8 +3,10 @@ import type { User } from "@supabase/supabase-js";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
+import { accountEmailSchema, patientSignupSchema } from "@/lib/health/signup";
 
 export interface HealthSaathiAuthCopy {
   accountTitle: string;
@@ -16,6 +18,17 @@ export interface HealthSaathiAuthCopy {
   password: string;
   patientName: string;
   age: string;
+  gender: string;
+  selectGender: string;
+  female: string;
+  male: string;
+  otherGender: string;
+  preferNotToSay: string;
+  mobile: string;
+  confirmPassword: string;
+  invalidField: string;
+  passwordMismatch: string;
+  passwordHint: string;
   signIn: string;
   signUp: string;
   createAccount: string;
@@ -47,36 +60,67 @@ export function HealthSaathiAuthPanel({
   const [password, setPassword] = useState("");
   const [patientName, setPatientName] = useState("");
   const [age, setAge] = useState("");
+  const [gender, setGender] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [working, setWorking] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
 
   async function submitEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (working) return;
+    setFieldErrors({});
+    setErrorMessage("");
+    setStatusMessage("");
+    const signup = mode === "sign-up"
+      ? patientSignupSchema.safeParse({ patientName, age, gender, mobile, email, password, confirmPassword })
+      : null;
+    if (signup && !signup.success) {
+      const errors: Record<string, string> = {};
+      for (const issue of signup.error.issues) {
+        const key = issue.path[0];
+        if (typeof key === "string") errors[key] = issue.message === "password-mismatch" ? copy.passwordMismatch : copy.invalidField;
+      }
+      setFieldErrors(errors);
+      const firstField = signup.error.issues[0]?.path[0];
+      if (typeof firstField === "string") document.getElementById(`auth-${firstField === "patientName" ? "patient-name" : firstField}`)?.focus();
+      return;
+    }
+    const validEmail = accountEmailSchema.safeParse(email);
+    if (!validEmail.success) {
+      setFieldErrors({ email: copy.invalidField });
+      return;
+    }
     setWorking(true);
     setErrorMessage("");
     setStatusMessage("");
 
     try {
       if (mode === "reset") {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        const { error } = await supabase.auth.resetPasswordForEmail(validEmail.data, {
           redirectTo: `${window.location.origin}/reset-password`,
         });
         if (error) throw error;
         setStatusMessage(copy.resetSent);
       } else if (mode === "sign-up") {
+        if (!signup?.success) return;
+        const values = signup.data;
         const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
+          email: values.email,
+          password: values.password,
           options: {
             emailRedirectTo: window.location.origin,
-            data: { patient_name: patientName.trim(), age: Number(age) },
+            data: { patient_name: values.patientName, age: values.age, gender: values.gender, mobile_number: values.mobile },
           },
         });
         if (error) throw error;
+        setPassword("");
+        setConfirmPassword("");
         if (!data.session) setStatusMessage(copy.checkEmail);
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email: validEmail.data, password });
         if (error) throw error;
       }
     } catch {
@@ -90,6 +134,9 @@ export function HealthSaathiAuthPanel({
     setWorking(true);
     setErrorMessage("");
     setStatusMessage("");
+    setFieldErrors({});
+    setPassword("");
+    setConfirmPassword("");
     try {
       const result = await lovable.auth.signInWithOAuth(provider, {
         redirect_uri: window.location.origin,
@@ -139,15 +186,22 @@ export function HealthSaathiAuthPanel({
   }
 
   const submitLabel = mode === "sign-up" ? copy.createAccount : mode === "reset" ? copy.sendResetLink : copy.signIn;
+  const fieldError = (field: string) => fieldErrors[field]
+    ? <p id={`auth-${field}-error`} role="alert" className="text-sm text-destructive">{fieldErrors[field]}</p>
+    : null;
+  const fieldAccessibility = (field: string) => ({
+    "aria-invalid": Boolean(fieldErrors[field]),
+    "aria-describedby": fieldErrors[field] ? `auth-${field}-error` : undefined,
+  });
 
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="text-base font-semibold">{copy.accountTitle}</h3>
-        <p className="mt-1 text-sm leading-5 text-muted-foreground">{copy.accountDescription}</p>
+        <h3 className="text-base font-semibold">{mode === "sign-up" ? copy.signUp : copy.accountTitle}</h3>
+        {mode !== "sign-up" ? <p className="mt-1 text-sm leading-5 text-muted-foreground">{copy.accountDescription}</p> : null}
       </div>
 
-      {mode !== "reset" ? (
+      {mode === "sign-in" ? (
         <div>
           <Button
             type="button"
@@ -162,19 +216,23 @@ export function HealthSaathiAuthPanel({
         </div>
       ) : null}
 
-      <form className="space-y-3" onSubmit={(event) => void submitEmail(event)}>
+      <form noValidate={mode === "sign-up"} onSubmit={(event) => void submitEmail(event)}>
+        <fieldset disabled={working} className="min-w-0 space-y-4">
         {mode === "sign-up" ? (
-          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_7rem]">
-            <div className="space-y-1.5">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="col-span-2 space-y-1.5">
               <label htmlFor="auth-patient-name" className="text-sm font-medium">{copy.patientName}</label>
               <Input
                 id="auth-patient-name"
                 autoComplete="name"
+                maxLength={100}
+                {...fieldAccessibility("patientName")}
                 value={patientName}
                 onChange={(event) => setPatientName(event.target.value)}
                 pattern={".*\\S.*"}
                 required
               />
+              {fieldError("patientName")}
             </div>
             <div className="space-y-1.5">
               <label htmlFor="auth-age" className="text-sm font-medium">{copy.age}</label>
@@ -183,11 +241,32 @@ export function HealthSaathiAuthPanel({
                 type="number"
                 inputMode="numeric"
                 min="0"
+                max="150"
+                {...fieldAccessibility("age")}
                 step="1"
                 value={age}
                 onChange={(event) => setAge(event.target.value)}
                 required
               />
+              {fieldError("age")}
+            </div>
+            <div className="min-w-0 space-y-1.5">
+              <label htmlFor="auth-gender" className="text-sm font-medium">{copy.gender}</label>
+              <Select value={gender} onValueChange={setGender} required disabled={working}>
+                <SelectTrigger id="auth-gender" {...fieldAccessibility("gender")}><SelectValue placeholder={copy.selectGender} /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="female">{copy.female}</SelectItem>
+                  <SelectItem value="male">{copy.male}</SelectItem>
+                  <SelectItem value="other">{copy.otherGender}</SelectItem>
+                  <SelectItem value="prefer-not-to-say">{copy.preferNotToSay}</SelectItem>
+                </SelectContent>
+              </Select>
+              {fieldError("gender")}
+            </div>
+            <div className="col-span-2 space-y-1.5">
+              <label htmlFor="auth-mobile" className="text-sm font-medium">{copy.mobile}</label>
+              <Input id="auth-mobile" type="tel" autoComplete="tel" maxLength={25} value={mobile} onChange={(event) => setMobile(event.target.value)} {...fieldAccessibility("mobile")} required />
+              {fieldError("mobile")}
             </div>
           </div>
         ) : null}
@@ -197,10 +276,13 @@ export function HealthSaathiAuthPanel({
             id="auth-email"
             type="email"
             autoComplete="email"
+            maxLength={255}
+            {...fieldAccessibility("email")}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             required
           />
+          {fieldError("email")}
         </div>
         {mode !== "reset" ? (
           <div className="space-y-1.5">
@@ -209,15 +291,27 @@ export function HealthSaathiAuthPanel({
               id="auth-password"
               type="password"
               autoComplete={mode === "sign-up" ? "new-password" : "current-password"}
+              maxLength={128}
+              {...fieldAccessibility("password")}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               required
             />
+            {mode === "sign-up" ? <p className="text-xs text-muted-foreground">{copy.passwordHint}</p> : null}
+            {fieldError("password")}
+          </div>
+        ) : null}
+        {mode === "sign-up" ? (
+          <div className="space-y-1.5">
+            <label htmlFor="auth-confirmPassword" className="text-sm font-medium">{copy.confirmPassword}</label>
+            <Input id="auth-confirmPassword" type="password" autoComplete="new-password" maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} {...fieldAccessibility("confirmPassword")} required />
+            {fieldError("confirmPassword")}
           </div>
         ) : null}
         <Button type="submit" className="w-full" disabled={working}>
           {submitLabel}
         </Button>
+        </fieldset>
       </form>
 
       {errorMessage ? <p role="alert" className="text-sm text-destructive">{errorMessage}</p> : null}
@@ -238,11 +332,6 @@ export function HealthSaathiAuthPanel({
             {copy.backToSignIn}
           </Button>
         )}
-        {mode === "sign-up" ? (
-          <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={() => changeMode("sign-in")}>
-            {copy.haveAccount}
-          </Button>
-        ) : null}
       </div>
     </div>
   );

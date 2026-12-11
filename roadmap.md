@@ -1,5 +1,7 @@
 # HealthSaathi follow-up
 
+- [ ] Expand patient signup with gender, mobile, and password confirmation; verify validation and desktop/mobile layout without creating a real account.
+
 - [x] Remove Lovable sign-in and collect patient name and age during email signup; desktop/mobile form checks and signup-request tests pass without creating a test account.
 
 - [x] Add authenticated AI Gateway clinician-visit summaries for selected dates, consent, safe output checks, and copy; verify date selection, empty ranges, and real model inference with synthetic readings.

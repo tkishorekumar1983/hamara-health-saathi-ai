@@ -98,6 +98,17 @@ type Copy = {
   dashboardDescription: string;
   patientName: string;
   age: string;
+  gender: string;
+  selectGender: string;
+  female: string;
+  male: string;
+  otherGender: string;
+  preferNotToSay: string;
+  mobile: string;
+  confirmPassword: string;
+  invalidField: string;
+  passwordMismatch: string;
+  passwordHint: string;
   namePlaceholder: string;
   preferredLanguage: string;
   countLabel: string;
@@ -181,6 +192,17 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     dashboardDescription: "Your recent saved readings",
     patientName: "Patient name",
     age: "Age (years)",
+    gender: "Gender",
+    selectGender: "Select gender",
+    female: "Female",
+    male: "Male",
+    otherGender: "Other",
+    preferNotToSay: "Prefer not to say",
+    mobile: "Mobile number",
+    confirmPassword: "Confirm password",
+    invalidField: "Please enter a valid value for this field.",
+    passwordMismatch: "Passwords do not match.",
+    passwordHint: "At least 6 characters.",
     namePlaceholder: "Enter patient name",
     preferredLanguage: "Preferred language",
     countLabel: "Readings saved",
@@ -194,7 +216,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     safetyDescription: "HealthSaathi organizes readings only. It doesn’t diagnose or recommend medicines.",
     privacyTitle: "Your privacy",
     privacyDescription:
-      "Speech recognition is provided by your browser. Confirmed readings and signup name and age save to your account; unfinished conversation text, the name entered above, and language stay only in this page session.",
+      "Speech recognition is provided by your browser. Confirmed readings and signup details save to your account; unfinished conversation text, the name entered above, and language stay only in this page session.",
     privateAccount: "Private account",
     voiceUnavailable: "Voice unavailable",
     accountTitle: "Keep readings in your account",
@@ -202,7 +224,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     loadingAccount: "Checking your account…",
     signedInAs: "Signed in as",
     signOut: "Sign out",
-    email: "Email",
+    email: "Email ID",
     password: "Password",
     signIn: "Sign in",
     signUp: "Create an account",
@@ -256,6 +278,17 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     dashboardDescription: "आपकी हाल की सेव की गई रीडिंग",
     patientName: "रोगी का नाम",
     age: "आयु (वर्ष)",
+    gender: "लिंग",
+    selectGender: "लिंग चुनें",
+    female: "महिला",
+    male: "पुरुष",
+    otherGender: "अन्य",
+    preferNotToSay: "बताना नहीं चाहते",
+    mobile: "मोबाइल नंबर",
+    confirmPassword: "पासवर्ड की पुष्टि करें",
+    invalidField: "इस फ़ील्ड में सही जानकारी दर्ज करें।",
+    passwordMismatch: "पासवर्ड मेल नहीं खाते।",
+    passwordHint: "कम से कम 6 अक्षर।",
     namePlaceholder: "रोगी का नाम लिखें",
     preferredLanguage: "पसंदीदा भाषा",
     countLabel: "सेव की गई रीडिंग",
@@ -269,7 +302,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     safetyDescription: "HealthSaathi केवल रीडिंग व्यवस्थित करता है। यह बीमारी का पता या दवा की सलाह नहीं देता।",
     privacyTitle: "आपकी गोपनीयता",
     privacyDescription:
-      "आवाज़ पहचान आपके ब्राउज़र की सेवा से होती है। पुष्टि की गई रीडिंग और खाता बनाते समय दिया गया नाम और आयु खाते में सेव होते हैं; अधूरी बातचीत, ऊपर दर्ज नाम और भाषा केवल इस पेज सत्र में रहते हैं।",
+      "आवाज़ पहचान आपके ब्राउज़र की सेवा से होती है। पुष्टि की गई रीडिंग और खाता बनाते समय दी गई जानकारी खाते में सेव होती है; अधूरी बातचीत, ऊपर दर्ज नाम और भाषा केवल इस पेज सत्र में रहते हैं।",
     privateAccount: "निजी खाता",
     voiceUnavailable: "आवाज़ उपलब्ध नहीं",
     accountTitle: "रीडिंग अपने खाते में रखें",
@@ -331,6 +364,17 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     dashboardDescription: "మీ ఇటీవలి సేవ్ చేసిన రీడింగ్‌లు",
     patientName: "రోగి పేరు",
     age: "వయస్సు (సంవత్సరాలు)",
+    gender: "లింగం",
+    selectGender: "లింగం ఎంచుకోండి",
+    female: "స్త్రీ",
+    male: "పురుషుడు",
+    otherGender: "ఇతర",
+    preferNotToSay: "చెప్పడానికి ఇష్టపడను",
+    mobile: "మొబైల్ నంబర్",
+    confirmPassword: "పాస్‌వర్డ్ నిర్ధారించండి",
+    invalidField: "ఈ ఫీల్డ్‌లో సరైన వివరాలు నమోదు చేయండి.",
+    passwordMismatch: "పాస్‌వర్డ్‌లు సరిపోలడం లేదు.",
+    passwordHint: "కనీసం 6 అక్షరాలు.",
     namePlaceholder: "రోగి పేరు నమోదు చేయండి",
     preferredLanguage: "ఇష్టమైన భాష",
     countLabel: "సేవ్ చేసిన రీడింగ్‌లు",
@@ -344,7 +388,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     safetyDescription: "HealthSaathi రీడింగ్‌లను మాత్రమే నిర్వహిస్తుంది. రోగ నిర్ధారణ లేదా మందుల సలహా ఇవ్వదు.",
     privacyTitle: "మీ గోప్యత",
     privacyDescription:
-      "మాటల గుర్తింపును మీ బ్రౌజర్ సేవ అందిస్తుంది. నిర్ధారించిన రీడింగ్‌లు, ఖాతా సృష్టించేటప్పుడు ఇచ్చిన పేరు మరియు వయస్సు ఖాతాలో సేవ్ అవుతాయి; పూర్తికాని సంభాషణ, పైన నమోదు చేసిన పేరు, భాష ఈ పేజీ సెషన్‌లో మాత్రమే ఉంటాయి.",
+      "మాటల గుర్తింపును మీ బ్రౌజర్ సేవ అందిస్తుంది. నిర్ధారించిన రీడింగ్‌లు, ఖాతా సృష్టించేటప్పుడు ఇచ్చిన వివరాలు ఖాతాలో సేవ్ అవుతాయి; పూర్తికాని సంభాషణ, పైన నమోదు చేసిన పేరు, భాష ఈ పేజీ సెషన్‌లో మాత్రమే ఉంటాయి.",
     privateAccount: "ప్రైవేట్ ఖాతా",
     voiceUnavailable: "మాటల సౌకర్యం లేదు",
     accountTitle: "రీడింగ్‌లను మీ ఖాతాలో ఉంచండి",
