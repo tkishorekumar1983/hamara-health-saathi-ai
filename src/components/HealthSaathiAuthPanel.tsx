@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +14,8 @@ export interface HealthSaathiAuthCopy {
   signOut: string;
   email: string;
   password: string;
+  patientName: string;
+  age: string;
   signIn: string;
   signUp: string;
   createAccount: string;
@@ -23,7 +24,6 @@ export interface HealthSaathiAuthCopy {
   sendResetLink: string;
   backToSignIn: string;
   google: string;
-  lovable: string;
   checkEmail: string;
   resetSent: string;
   authError: string;
@@ -45,6 +45,8 @@ export function HealthSaathiAuthPanel({
   const [mode, setMode] = useState<AuthMode>("sign-in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [patientName, setPatientName] = useState("");
+  const [age, setAge] = useState("");
   const [working, setWorking] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
@@ -66,7 +68,10 @@ export function HealthSaathiAuthPanel({
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: {
+            emailRedirectTo: window.location.origin,
+            data: { patient_name: patientName.trim(), age: Number(age) },
+          },
         });
         if (error) throw error;
         if (!data.session) setStatusMessage(copy.checkEmail);
@@ -81,7 +86,7 @@ export function HealthSaathiAuthPanel({
     }
   }
 
-  async function signInWithProvider(provider: "google" | "lovable") {
+  async function signInWithProvider(provider: "google") {
     setWorking(true);
     setErrorMessage("");
     setStatusMessage("");
@@ -143,7 +148,7 @@ export function HealthSaathiAuthPanel({
       </div>
 
       {mode !== "reset" ? (
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div>
           <Button
             type="button"
             variant="outline"
@@ -154,20 +159,38 @@ export function HealthSaathiAuthPanel({
             <GoogleMark />
             {copy.google}
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="h-11 w-full justify-center border-input bg-card text-foreground hover:bg-accent"
-            disabled={working}
-            onClick={() => void signInWithProvider("lovable")}
-          >
-            <LovableMark className="size-4" />
-            {copy.lovable}
-          </Button>
         </div>
       ) : null}
 
       <form className="space-y-3" onSubmit={(event) => void submitEmail(event)}>
+        {mode === "sign-up" ? (
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_7rem]">
+            <div className="space-y-1.5">
+              <label htmlFor="auth-patient-name" className="text-sm font-medium">{copy.patientName}</label>
+              <Input
+                id="auth-patient-name"
+                autoComplete="name"
+                value={patientName}
+                onChange={(event) => setPatientName(event.target.value)}
+                pattern={".*\\S.*"}
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="auth-age" className="text-sm font-medium">{copy.age}</label>
+              <Input
+                id="auth-age"
+                type="number"
+                inputMode="numeric"
+                min="0"
+                step="1"
+                value={age}
+                onChange={(event) => setAge(event.target.value)}
+                required
+              />
+            </div>
+          </div>
+        ) : null}
         <div className="space-y-1.5">
           <label htmlFor="auth-email" className="text-sm font-medium">{copy.email}</label>
           <Input

@@ -97,6 +97,7 @@ type Copy = {
   dashboardTitle: string;
   dashboardDescription: string;
   patientName: string;
+  age: string;
   namePlaceholder: string;
   preferredLanguage: string;
   countLabel: string;
@@ -127,7 +128,6 @@ type Copy = {
   sendResetLink: string;
   backToSignIn: string;
   google: string;
-  lovable: string;
   checkEmail: string;
   resetSent: string;
   authError: string;
@@ -180,6 +180,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     dashboardTitle: "Your health record",
     dashboardDescription: "Your recent saved readings",
     patientName: "Patient name",
+    age: "Age (years)",
     namePlaceholder: "Enter patient name",
     preferredLanguage: "Preferred language",
     countLabel: "Readings saved",
@@ -193,7 +194,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     safetyDescription: "HealthSaathi organizes readings only. It doesn’t diagnose or recommend medicines.",
     privacyTitle: "Your privacy",
     privacyDescription:
-      "Speech recognition is provided by your browser. Confirmed readings save to your account; unfinished conversation text, patient name, and language stay only in this page session.",
+      "Speech recognition is provided by your browser. Confirmed readings and signup name and age save to your account; unfinished conversation text, the name entered above, and language stay only in this page session.",
     privateAccount: "Private account",
     voiceUnavailable: "Voice unavailable",
     accountTitle: "Keep readings in your account",
@@ -211,7 +212,6 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     sendResetLink: "Send reset link",
     backToSignIn: "Back to sign in",
     google: "Continue with Google",
-    lovable: "Continue with Lovable",
     checkEmail: "Check your email to confirm your account, then return to sign in.",
     resetSent: "If this email has an account, a password reset link is on its way.",
     authError: "We couldn't complete that account action. Check your details and try again.",
@@ -255,6 +255,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     dashboardTitle: "आपका स्वास्थ्य रिकॉर्ड",
     dashboardDescription: "आपकी हाल की सेव की गई रीडिंग",
     patientName: "रोगी का नाम",
+    age: "आयु (वर्ष)",
     namePlaceholder: "रोगी का नाम लिखें",
     preferredLanguage: "पसंदीदा भाषा",
     countLabel: "सेव की गई रीडिंग",
@@ -268,7 +269,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     safetyDescription: "HealthSaathi केवल रीडिंग व्यवस्थित करता है। यह बीमारी का पता या दवा की सलाह नहीं देता।",
     privacyTitle: "आपकी गोपनीयता",
     privacyDescription:
-      "आवाज़ पहचान आपके ब्राउज़र की सेवा से होती है। पुष्टि की गई रीडिंग आपके खाते में सेव होती हैं; अधूरी बातचीत, रोगी का नाम और भाषा केवल इस पेज सत्र में रहते हैं।",
+      "आवाज़ पहचान आपके ब्राउज़र की सेवा से होती है। पुष्टि की गई रीडिंग और खाता बनाते समय दिया गया नाम और आयु खाते में सेव होते हैं; अधूरी बातचीत, ऊपर दर्ज नाम और भाषा केवल इस पेज सत्र में रहते हैं।",
     privateAccount: "निजी खाता",
     voiceUnavailable: "आवाज़ उपलब्ध नहीं",
     accountTitle: "रीडिंग अपने खाते में रखें",
@@ -286,7 +287,6 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     sendResetLink: "रीसेट लिंक भेजें",
     backToSignIn: "साइन इन पर वापस जाएं",
     google: "Google से जारी रखें",
-    lovable: "Lovable से जारी रखें",
     checkEmail: "खाते की पुष्टि के लिए ईमेल देखें, फिर साइन इन करें।",
     resetSent: "यदि इस ईमेल का खाता है, तो पासवर्ड रीसेट लिंक भेज दी गई है।",
     authError: "खाते का यह काम पूरा नहीं हुआ। जानकारी जांचें और फिर कोशिश करें।",
@@ -330,6 +330,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     dashboardTitle: "మీ ఆరోగ్య రికార్డు",
     dashboardDescription: "మీ ఇటీవలి సేవ్ చేసిన రీడింగ్‌లు",
     patientName: "రోగి పేరు",
+    age: "వయస్సు (సంవత్సరాలు)",
     namePlaceholder: "రోగి పేరు నమోదు చేయండి",
     preferredLanguage: "ఇష్టమైన భాష",
     countLabel: "సేవ్ చేసిన రీడింగ్‌లు",
@@ -343,7 +344,7 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     safetyDescription: "HealthSaathi రీడింగ్‌లను మాత్రమే నిర్వహిస్తుంది. రోగ నిర్ధారణ లేదా మందుల సలహా ఇవ్వదు.",
     privacyTitle: "మీ గోప్యత",
     privacyDescription:
-      "మాటల గుర్తింపును మీ బ్రౌజర్ సేవ అందిస్తుంది. నిర్ధారించిన రీడింగ్‌లు మీ ఖాతాలో సేవ్ అవుతాయి; పూర్తికాని సంభాషణ, రోగి పేరు, భాష ఈ పేజీ సెషన్‌లో మాత్రమే ఉంటాయి.",
+      "మాటల గుర్తింపును మీ బ్రౌజర్ సేవ అందిస్తుంది. నిర్ధారించిన రీడింగ్‌లు, ఖాతా సృష్టించేటప్పుడు ఇచ్చిన పేరు మరియు వయస్సు ఖాతాలో సేవ్ అవుతాయి; పూర్తికాని సంభాషణ, పైన నమోదు చేసిన పేరు, భాష ఈ పేజీ సెషన్‌లో మాత్రమే ఉంటాయి.",
     privateAccount: "ప్రైవేట్ ఖాతా",
     voiceUnavailable: "మాటల సౌకర్యం లేదు",
     accountTitle: "రీడింగ్‌లను మీ ఖాతాలో ఉంచండి",
@@ -361,7 +362,6 @@ const copyByLanguage: Record<HealthLanguage, Copy> = {
     sendResetLink: "రీసెట్ లింక్ పంపండి",
     backToSignIn: "సైన్ ఇన్‌కు తిరిగి వెళ్లండి",
     google: "Googleతో కొనసాగండి",
-    lovable: "Lovableతో కొనసాగండి",
     checkEmail: "ఖాతాను నిర్ధారించడానికి మీ ఈమెయిల్ చూడండి, తర్వాత సైన్ ఇన్ చేయండి.",
     resetSent: "ఈ ఈమెయిల్‌కు ఖాతా ఉంటే, పాస్‌వర్డ్ రీసెట్ లింక్ పంపబడుతుంది.",
     authError: "ఖాతా చర్య పూర్తి కాలేదు. వివరాలు తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
